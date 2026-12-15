@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Dianjiang local settings, node state and immutable IDE backups
+/dianjiang.yaml
+/.dianjiang/
+.env.*
+!.env.example
+*.bak
+*.rollback-*

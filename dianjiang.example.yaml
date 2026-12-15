@@ -1,0 +1,83 @@
+# 每台机器使用不同的 node_id。保存后立即生效，自动调度默认暂停。
+node_id: studio-01
+poll_seconds: 15
+wake_cooldown_seconds: 180  # 同一任务版本与同一唤醒模式的通知间隔
+max_retries: 3  # 第 4 次打回时熔断
+
+# 默认用本机飞书 CLI 用户身份，无需 .env。未安装时在向导切换 app_credentials。
+feishu:
+  mode: lark_cli
+  board_url: ''  # 创建或绑定后自动填入
+  app_id: "${FEISHU_APP_ID}"
+  app_secret: "${FEISHU_APP_SECRET}"
+  app_token: "${FEISHU_BITABLE_APP_TOKEN}"
+  table_id: "${FEISHU_BITABLE_TABLE_ID}"
+  # 只写与默认英文字段名不同的映射。例如 {task_id: 任务编号, title: 标题}
+  fields: {}
+  # 新建中文表时自动写入 15 项映射。空对象兼容旧英文表。
+  field_mapping: {}
+
+# 项目路径支持 ~ 和相对本配置文件的路径。不同项目请指定不同工作树根目录。
+projects: {}
+#   site:
+#     path: ~/projects/site
+#     main_branch: main
+#     worktree_root: ~/worktrees/site
+#     port_pool: [3100, 3199]  # 闭区间，跨项目统一避让已分配端口
+#     require_clean_commit: false
+#     auto_push_on_submit: false  # 开启后推送到 origin 的同名分支
+#     auto_fetch_on_review: false  # 审核时从 origin 快进同步
+#     after_done: keep  # 或 cleanup_worktree，只清理干净的托管工作树
+#   docs:
+#     path: ~/projects/docs
+#     worktree_root: ~/worktrees/docs
+#     port_pool: [3200, 3249]
+
+# 名称自由定义，须与表中 assignee / reviewer 一致。能力和禁区供 IDE 核对。
+# 每日配额按本机成功认领的执行或审核次数计算，0 禁用。所有示例默认模拟。
+# 模拟模式只跳过 IDE 动作。启动调度仍会处理打回、阻塞和配置的工作树清理。
+agents: {}
+#   Antigravity:
+#     capabilities: [界面开发, 浏览器验收]
+#     constraints: [发布前需确认]
+#     daily_quota: 30
+#     wake:
+#       kind: cdp  # 需要 cdp 可选依赖，按本机实际页面标题和选择器修改
+#       dry_run: true
+#       port: 9222
+#       window: Antigravity
+#       input_selector: '[contenteditable="true"]'
+#       new_selector: 'button[aria-label="New Chat"]'
+#       session_selector: '[data-session-title]'  # 元素文字须与 session_key 完全一致
+#       delay: 0.6
+#   Codex:
+#     capabilities: [代码实现, 桌面操作]
+#     constraints: [禁止直接推送主分支]
+#     daily_quota: 20
+#     wake:
+#       kind: win_uia  # Windows 需要 windows 可选依赖
+#       dry_run: true
+#       window: '(?i).*(Codex|ChatGPT).*'  # 部分 Windows 版本由 ChatGPT.exe 承载
+#       process_names: [Codex.exe, ChatGPT.exe]
+#       input_label: ""  # UIA 聊天框名称片段，空值使用内置识别规则
+#       auto_submit: true  # 日常派发是否回车，工位测试单独控制
+#       signal: DJ_SYNC  # 支持单行中文，须同步约定客户端识别规则
+#       new_chat_shortcut: '^n'  # pywinauto 语法，^ 表示 Ctrl
+#       focus_keys: ''  # 若输入框未自动聚焦，填聚焦快捷键
+#   deepseek_harness:  # DeepSeek Harness，使用 Cordis 补丁接入 MCP
+#     wake: {kind: dry_run}
+#     open_worktree_on_wake: false  # 确认客户端支持目录参数后再开启并填启动路径
+#   grok_build:  # Grok Build (原 Cursor)，也识别 cursor / Cursor
+#     launch_command: ''  # 留空自动探测，手动填写时使用可执行文件或 .app 绝对路径
+#     open_worktree_on_wake: true  # 真实唤醒前打开工作树，Dry-Run 仅记录
+#     capabilities: [代码审查, 重构]
+#     constraints: [仅操作指定工作树]
+#     daily_quota: 15
+#     wake:
+#       kind: mac_applescript  # macOS 需要辅助功能权限
+#       dry_run: true
+#       window: Grok Build  # 应用名称
+#       new_keys: n
+#       mac_modifiers: [command]
+#       focus_keys: ''  # 单个字符，使用相同修饰键
+# 仅记录日志时也可直接配置 wake: {kind: dry_run}

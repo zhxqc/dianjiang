@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>点将台 · 本地调度控制台</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/app.js"></script>
+  <script defer src="/static/setup.js"></script>
+</head>
+<body>
+<header id="sidebar">
+  <div class="brandRow">
+  <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10"/><path d="M10 28V8m1 2q4-3 9 0t8-1l-3 6 3 5q-4 3-9 0t-8 0"/></svg>点将台</div>
+    <button id="collapse" aria-controls="sidebar" aria-expanded="true" aria-label="收起侧边栏"><i data-icon="panel"></i></button>
+  </div>
+  <nav aria-label="主导航">
+    <button data-tab="guide" class="selected"><i data-icon="layers"></i>接入向导</button>
+    <button data-tab="overview"><i data-icon="grid"></i>总览</button>
+    <button data-tab="tasks"><i data-icon="tasks"></i>任务速览</button>
+    <button data-tab="trees"><i data-icon="branch"></i>工作树隔间</button>
+    <button data-tab="setup"><i data-icon="settings"></i>配置与体检</button>
+  </nav>
+  <div class="nodeInfo">
+    <div id="node" class="row"></div>
+    <span id="connection" class="pill"></span>
+  </div>
+</header>
+<main class="wrap">
+  <section id="guide" hidden>
+    <div class="heading"><div><h1>快速接入</h1><p>连接飞书看板，选择这台电脑上的工具与项目。</p></div>
+      <button id="rescan"><i data-icon="sync"></i>重新检测</button>
+    </div>
+    <div id="wizard" class="stack" aria-busy="true"><p class="empty">正在检测本机飞书 CLI、权限与 IDE…</p></div>
+    <div id="guideError" role="alert" hidden></div>
+    <div class="wizardFooter row"><button data-tab="overview">查看工作台</button><button id="openAdvanced" data-tab="setup">高级设置</button></div>
+  </section>
+  <section id="overview" hidden>
+    <div class="heading"><div class="row"><h1>调度总览</h1></div>
+      <div class="row"><button id="quickTrial">Dry-Run 试跑</button><button id="sync"><i data-icon="sync"></i>立即同步飞书</button><button id="toggle" class="primary">启动调度</button></div>
+    </div>
+    <div id="trialReport" hidden class="panel pad" role="status"></div>
+    <div class="row" id="totals"></div>
+    <p class="scheduleNote">启动调度后会处理打回重排、重试上限和已配置的自动清理。模拟模式只跳过 IDE 操作。</p>
+    <div class="subhead"><h2>工具工位 <span id="count"></span></h2><span id="running"></span></div>
+    <div id="agents" class="grid"></div>
+    <div class="panel log">
+      <div class="subhead"><div class="row"><i data-icon="pulse"></i><h2>调度决策日志</h2><span class="live" id="live">实时更新</span></div>
+        <select id="logFilter" aria-label="筛选日志"><option value="">全部事件</option><option value="wake">唤醒与测试</option><option value="skip">跳过与等待</option><option value="error">异常与熔断</option></select>
+      </div>
+      <div class="scroll"><table><thead><tr><th>时间</th><th>事件</th><th>任务 / 工具</th><th>决策原因 · Why</th></tr></thead><tbody id="logs"></tbody></table></div>
+    </div>
+  </section>
+  <section id="tasks" hidden>
+    <div class="heading"><h1>任务速览</h1><div class="row"><button id="refreshTasks"><i data-icon="sync"></i>同步飞书</button><a class="button" id="board" target="_blank" rel="noreferrer">打开多维表格 <i data-icon="open"></i></a></div></div>
+    <div class="row filters"><select id="project" aria-label="按项目筛选"></select><select id="status" aria-label="按状态筛选"></select></div>
+    <div id="taskList" class="stack"></div>
+  </section>
+  <section id="trees" hidden>
+    <div class="heading"><h1>工作树隔间</h1><div class="row"><button id="expandTrees">全部展开</button><button id="foldTrees">全部收起</button><button id="refreshTrees"><i data-icon="sync"></i>刷新工作树</button></div></div>
+    <div id="treeList" class="stack"></div>
+  </section>
+  <section id="setup" hidden>
+    <div class="heading"><h1>配置与体检</h1><button class="primary" id="doctor"><i data-icon="pulse"></i>运行系统体检</button></div>
+    <div class="stack">
+      <div class="panel pad"><h2>初始化与飞书绑定</h2>
+        <p>重新进入向导可新建或切换任务表。重置只解除本机绑定，保留云端表格、项目和 IDE 接入。</p>
+        <div class="actions"><button id="reenter" class="primary">重新进入初始化向导</button><button id="resetBoard">重置本地飞书绑定</button></div>
+      </div>
+      <div class="panel pad" id="projectSettings"><div class="item"><h2>本地项目</h2><button id="scanSettings">扫描本地 Git 项目</button></div><div id="settingsResults"></div></div>
+      <div class="panel pad"><h2>系统体检</h2><div id="checks"><p>运行体检，检查 Git、项目、飞书列与 CDP 端口。</p></div><button id="repairDoctor" hidden>自动补齐缺失字段</button></div>
+      <details class="panel pad" id="advanced"><summary>高级设置 · YAML 与手动 MCP 接入</summary>
+      <div class="setup">
+        <div><div class="subhead"><h2>本机配置</h2><div class="row"><button id="reloadConfig">重新读取</button><button id="save" class="primary" disabled>校验并保存</button></div></div>
+          <p>保存仅更新本机 dianjiang.yaml 并暂停调度。同步下拉选项请进入向导的「绑定已有表 · 连接设置」。</p>
+          <textarea id="yaml" spellcheck="false" aria-label="dianjiang.yaml"></textarea>
+          <p id="validation" role="status"></p>
+        </div>
+        <div><h2>手动接入 MCP</h2><p>保留原来的其他服务，按需合并以下片段。</p><div id="clients"></div></div>
+      </div></details>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
